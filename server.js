@@ -1913,6 +1913,24 @@ app.get('/kcmtest', async (req, res) => {
     res.status(500).json({ ok: false, error: String(e.message) });
   }
 });
+app.get('/smtptest', async (req, res) => {
+  const nodemailer = require('nodemailer');
+  const out = {};
+  for (const port of [465, 587]) {
+    try {
+      const t = nodemailer.createTransport({
+        host: SMTP_HOST, port, secure: port === 465,
+        auth: { user: EMAIL_USER, pass: EMAIL_PASS },
+        connectionTimeout: 6000, greetingTimeout: 6000, socketTimeout: 6000
+      });
+      await t.verify();
+      out[port] = 'OK';
+    } catch (e) {
+      out[port] = String(e.message);
+    }
+  }
+  res.json(out);
+});
 
 app.get('/selftest', async (req, res) => {
   res.set('Access-Control-Allow-Origin', '*').type('text/plain; charset=utf-8');
