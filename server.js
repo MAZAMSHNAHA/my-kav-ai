@@ -399,6 +399,22 @@ const EMAIL_SEND_DECL = {
   }
 };
 
+const GMAIL_REFRESH_TOKEN = String(process.env.GMAIL_REFRESH_TOKEN || '').trim() || GDRIVE_REFRESH_TOKEN;
+const b64u = s => Buffer.from(s, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function getGmailToken(deadline) {
+  if (!GDRIVE_CLIENT_ID || !GDRIVE_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN) return '';
+  if (GMAIL_REFRESH_TOKEN === GDRIVE_REFRESH_TOKEN && driveTok.token && Date.now() < driveTok.exp - 60000) return driveTok.token;
+  const body = new URLSearchParams({
+    client_id: GDRIVE_CLIENT_ID,
+    client_secret: GDRIVE_CLIENT_SECRET,
+    refresh_token: GMAIL_REFRESH_TOKEN,
+    grant_type: 'refresh_token'
+  });
+  const r = await http('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }, 12000, deadline);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error('gmail oauth ' + r.status + ' ' + String(j.error_description || j.error || '').slice(0, 100));
+  return j.access_token;
+}
 async function sendEmail(s, args, deadline) {
   if (!HAS_EMAIL) return { error: 'email not configured' };
   if (!isEmailAllowed(s && s.ph)) return { error: 'unauthorized: caller phone is not in EMAIL_ALLOWED_PHONES' };
@@ -409,6 +425,35 @@ async function sendEmail(s, args, deadline) {
   if (!subject || !body) return { error: 'subject and body are required' };
   const left = deadline ? deadline - Date.now() : 20000;
   if (left < 2000) { const e = new Error('turn budget exhausted'); e.budget = true; throw e; }
+
+  // Prefer Gmail API over HTTPS (port 443), since Render free tier blocks outbound SMTP (465/587)
+  if (GDRIVE_CLIENT_ID && GDRIVE_CLIENT_SECRET && GMAIL_REFRESH_TOKEN) {
+    try {
+      const token = await getGmailToken(deadline);
+      const subEnc = '=?UTF-8?B?' + Buffer.from(subject, 'utf8').toString('base64') + '?=';
+      const mime = [
+        'From: ' + EMAIL_USER,
+        'To: ' + to,
+        'Subject: ' + subEnc,
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        Buffer.from(body, 'utf8').toString('base64')
+      ].join('\r\n');
+      const r = await http('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw: b64u(mime) })
+      }, 15000, deadline);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error('gmail api ' + r.status + ' ' + String((j.error && j.error.message) || '').slice(0, 120));
+      return { status: 'sent', to, subject };
+    } catch (e) {
+      console.error('gmail api send failed:', String(e.message).slice(0, 150));
+      return { error: 'email send failed: ' + String(e.message).slice(0, 80) };
+    }
+  }
 
   try {
     const nodemailer = require('nodemailer');
