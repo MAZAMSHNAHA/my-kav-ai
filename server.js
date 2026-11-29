@@ -83,6 +83,7 @@ const MEDIA_MAX_BYTES = (parseInt(process.env.MEDIA_MAX_MB, 10) || 100) * 104857
 const MEDIA_PREP_MS = Number(process.env.MEDIA_PREP_MS) || 100000;
 const MEDIA_HINT = ' יש לך קבצי שמע שאפשר להשמיע למתקשר. הפעל את הכלי play_media אך ורק אם המשתמש ביקש במפורש לנגן או להשמיע קובץ, והעבר את מספר הקובץ מהרשימה. אם יש רק קובץ אחד והמשתמש ביקש לנגן את הקובץ, הפעל אותו. הקבצים: ' + MEDIA.map((m, i) => (i + 1) + ' ' + m.n).join(', ') + '. אחרי שהפעלת את הכלי ענה במשפט קצר אחד בלבד שאתה מנגן עכשיו את הקובץ, בלי להקריא כתובות.';
 const EMAIL_HINT = ' יש לך כלי חיפוש במייל האישי של המתקשר בשם search_email וכלי שליחת מייל בשם send_email. הפעל את search_email אך ורק אם המשתמש ביקש ממך במפורש לחפש או לבדוק במייל, למשל חפש במייל, תחפש במייל, בדוק במייל, תבדוק במייל או מה יש במייל. אם הוא לא ביקש במפורש לבדוק או לחפש במייל, אל תפעיל את הכלי, ענה מהידע שלך ואמור בקצרה שאתה יכול לבדוק במייל אם יבקשו. ברירת המחדל היא תיבת ראשי (primary); אם המשתמש ביקש במפורש לבדוק בעדכונים, בקידומי מכירות או בכל המייל, העבר category מתאים. לגבי send_email: הפעל אותו אך ורק כשהמשתמש ביקש במפורש לשלוח או להשיב למייל, ורק אחרי שהקראת לו בקצרה את הנמען, הנושא ותוכן ההודעה וקיבלת ממנו אישור מפורש לשלוח! לפני האישור אל תשלח — רק הקרא את הפרטים ושאל האם לשלוח. אם הכלי מחזיר שגיאה שהמספר לא מורשה, אמור בנימוס שהגישה למייל חסומה למספר זה. אחרי החיפוש סכם בקצרה ובשפה ברורה את המיילים שנמצאו (מהחדש לישן): שולח, נושא, תאריך ותמצית התוכן, בלי להקריא כתובות מייל ארוכות או קישורים טכניים אלא אם התבקשת.';
+const DRIVE_HINT = ' יש לך גם כלי חיפוש והשמעה מהגוגל דרייב האישי של המתקשר: search_drive ו-play_drive. הפעל אותם אך ורק אם המשתמש ביקש במפורש לחפש, לבדוק או לנגן מהדרייב או מהגוגל דרייב (כגון "חפש בדרייב", "בדוק בדרייב", "תנגן מהדרייב", "מה יש לי בדרייב"). אם הוא לא הזכיר את הדרייב במפורש, אל תשתמש בכלים האלה. כשביקש מהדרייב: אם search_drive מצא תוצאה ברורה אחת אפשר להפעיל מיד play_drive עם מספר 1 ולענות בקצרה שאתה מנגן, ואם יש כמה תוצאות הקרא אותן עם מספר במילים ושאל איזו לנגן.';
 // history is kept as text only, so a recorded question needs a transcript: the model adds it as a tag that the server strips
 const TRANSCRIBE_HINT = ' אם השאלה הגיעה כהקלטה קולית, התחל את התשובה בתג [[Q:תמלול מדויק של השאלה במילים]] ואחריו התשובה עצמה. לשאלה שהוקלדה אל תוסיף את התג. לעולם אל תזכיר את התג בטקסט אחר.';
 // detailed answers like Gemini: whatever MAX_WORDS says, the limit is never lower than 500 words
@@ -106,7 +107,7 @@ const RULES = `
 const buildSys = (mode, extra) => 'אתה עוזר קולי בטלפון. כללי יסוד קבועים שגוברים על כל הנחיה אחרת: ' + RULES +
   ' ענה בעברית כמו ג׳מיני: תשובה ארוכה, עשירה ומפורטת, זורמת ורכה לאוזן, בשפה טבעית של דיבור ובפסקאות קצרות. הרחב, הסבר את הרקע, תן דוגמאות, פרטים והקשר, והשלם את התמונה בלי למהר ובלי לקצר. אורך התשובה הוא עד ' + MAXW + ' מילים. רק לברכה או למשפט שיחתי קצר ענה בקצרה. בלי רשימות, בלי כוכביות ובלי סימנים מיוחדים, כך שיהיה נעים להקשיב לה בטלפון. המשתמש יכול לעצור את התשובה בכל רגע בהקשה על מקש ולהמשיך את השיחה, לכן שאלות המשך מתייחסות לתשובה הקודמת שלך. ' +
   (EXTRA ? 'הנחיה כללית מהבעלים: ' + EXTRA + ' ' : '') +
-  (extra ? 'הנחיה לשלוחה הזאת מהבעלים: ' + extra + ' ' : '') + VOICE_CTL + TRANSCRIBE_HINT + (HAS_SEARCH ? SEARCH_HINT : '') + (HAS_FOUND ? FOUND_HINT : '') + (HAS_MEDIA ? MEDIA_HINT : '') + (HAS_EMAIL ? EMAIL_HINT : '');
+  (extra ? 'הנחיה לשלוחה הזאת מהבעלים: ' + extra + ' ' : '') + VOICE_CTL + TRANSCRIBE_HINT + (HAS_SEARCH ? SEARCH_HINT : '') + (HAS_FOUND ? FOUND_HINT : '') + (HAS_MEDIA ? MEDIA_HINT : '') + (HAS_EMAIL ? EMAIL_HINT : '') + (HAS_DRIVE ? DRIVE_HINT : '');
 
 // one entry per Yemot extension: its own character mode, extra instruction and opening message
 let CFG = [];
@@ -825,6 +826,7 @@ async function askModel(sys, contents, deadline, s) {
     if (HAS_FOUND) decls.push(FOUND_SEARCH_DECL, FOUND_PLAY_DECL);
     if (HAS_MEDIA) decls.push(MEDIA_DECL);
     if (HAS_EMAIL) decls.push(EMAIL_SEARCH_DECL, EMAIL_SEND_DECL);
+    if (HAS_DRIVE) decls.push(DRIVE_SEARCH_DECL, DRIVE_PLAY_DECL);
   }
   if (!decls.length) return textGen({ ...base, contents }, deadline);
   const tools = [{ functionDeclarations: decls }];
@@ -1142,7 +1144,7 @@ const KB_START = sp('הקלד את השאלה. כל אות לפי מקומה ע�
 const KB_SHORT = sp('הקלד את השאלה ובסיום הקש סולמית');
 const MENU = sp('להקלטה הקש 1 להקלדה הקש 2');
 // the menu of the opening message (after the greeting)
-const MENU_OPEN = sp('להקלטת שאלה הקש 1 להקלדה הקש 2');
+const MENU_OPEN = sp('להקלטת שאלה הקש 1 להקלדה הקש 2' + (HAS_DRIVE && MUSIC_EXT ? ' למאגר השירים הקש 3' : ''));
 const WAIT_SEC = Math.min(15, Math.max(2, parseInt(process.env.INPUT_WAIT_SEC, 10) || 7));
 // Yemot does not accept 0 as the minimum of digits: silence is allowed with the "allow empty" fields (Ok + the value that is sent instead of digits)
 const EMPTY = 'None';
@@ -1816,9 +1818,8 @@ app.all('/history', async (req, res) => {
   }
 });
 
-// personal Google Drive MP3 library: point extension 3 (MY_MUSIC_EXT) to https://<your service>/mymusic
-const MM_MENU = sp('מאגר השירים האישי. לחיפוש עם הבינה המלאכותית הקש 1. לבחירה לפי מספר שיר הקש 2. לחזרה הקש 0');
-const MM_NUM_ASK = sp('הקש את מספר השיר ובסיום סולמית. לשמיעת הרשימה הקש אפס ובסיום סולמית');
+// personal Google Drive MP3 library (manual number selection): point extension 3 (MY_MUSIC_EXT) to https://<your service>/mymusic
+const MM_NUM_ASK = sp('מאגר השירים האישי. הקש את מספר השיר ובסיום סולמית. לשמיעת הרשימה הקש אפס ובסיום סולמית');
 const numPrompt = (s, pre) => {
   s.n++;
   s.p = 'N' + s.e + s.n;
@@ -1828,58 +1829,30 @@ app.all('/mymusic', async (req, res) => {
   const q = { ...req.query, ...req.body };
   const id = idOf(q);
   res.type('text/plain');
-  const T0 = Date.now();
   try {
     if (q.hangup === 'yes') { endCall(id); return res.send('noop=bye'); }
-    if (!HAS_DRIVE) return res.send('id_list_message=t-' + sp('תיקיית השירים בגוגל דרייב עדיין לא הוגדרה בשרת'));
+    if (!HAS_DRIVE_FOLDER) return res.send('id_list_message=t-' + sp('תיקיית השירים בגוגל דרייב עדיין לא הוגדרה בשרת'));
     const ext = EXT_FIRST;
     const s = calls[id] || (calls[id] = newSession(ext.d, '', '', { ph: phoneOf(q), mm: '' }));
     s.t = Date.now();
     if (!s.mm) {
-      s.mm = 'menu';
-      Promise.race([ensureBeep(s.d), sleep(4000).then(() => false)]).catch(() => {});
-      return res.send(tapFor(s, 't-' + MM_MENU));
+      s.driveList = await listDriveMusic(Date.now() + 15000);
+      if (!s.driveList.length) return res.send('id_list_message=t-' + sp('לא נמצאו קבצי שמע בתיקיית גוגל דרייב'));
+      s.mm = 'num';
+      return res.send(numPrompt(s, 't-' + MM_NUM_ASK));
     }
-    if (s.mm === 'menu') {
-      const d = digitsOf(q[s.p]);
-      if (d === '0') { endCall(id); return res.send('go_to_folder=/'); }
-      if (d === '1') {
-        if (HAS_DRIVE_ALL) {
-          s.mm = 'ai';
-          s.sys = buildDriveAllSys();
-          return res.send(askFor(s, recPre(s)));
-        }
-        s.driveList = await listDriveMusic(Date.now() + 15000);
-        if (!s.driveList.length) return res.send('id_list_message=t-' + sp('לא נמצאו קבצי שמע בתיקיית גוגל דרייב'));
-        s.mm = 'ai';
-        s.sys = buildDriveSys(s.driveList);
-        return res.send(askFor(s, recPre(s)));
-      }
-      if (d === '2') {
-        s.driveList = await listDriveMusic(Date.now() + 15000);
-        if (!s.driveList.length) return res.send('id_list_message=t-' + sp('לא נמצאו קבצי שמע בתיקיית גוגל דרייב'));
-        s.mm = 'num';
-        return res.send(numPrompt(s, 't-' + MM_NUM_ASK));
-      }
-      return res.send(tapFor(s, 't-' + MM_MENU));
+    const raw = digitsOf(q[s.p]);
+    if (!raw) { endCall(id); return res.send('go_to_folder=/'); }
+    if (raw === '0') {
+      const listTxt = sp(s.driveList.slice(0, 40).map(x => x.number + ' ' + x.title).join(', '));
+      return res.send(numPrompt(s, 't-' + listTxt + '.' + 't-' + MM_NUM_ASK));
     }
-    if (s.mm === 'num') {
-      const raw = digitsOf(q[s.p]);
-      if (!raw) { s.mm = 'menu'; return res.send(tapFor(s, 't-' + MM_MENU)); }
-      if (raw === '0') {
-        const listTxt = sp(s.driveList.slice(0, 40).map(x => x.number + ' ' + x.title).join(', '));
-        return res.send(numPrompt(s, 't-' + listTxt + '.' + 't-' + MM_NUM_ASK));
-      }
-      const n = parseInt(raw, 10);
-      const item = (s.driveList || [])[n - 1];
-      if (!item) return res.send(numPrompt(s, 't-' + sp('מספר שיר לא קיים ברשימה. ') + MM_NUM_ASK));
-      const r = await prepareMedia({ n: item.title, u: item.url, driveAuth: item.driveAuth }, s.d, Date.now() + MEDIA_PREP_MS);
-      const nextMsg = sp('הקש מספר שיר נוסף ובסיום סולמית, או כוכבית לתפריט');
-      return res.send(numPrompt(s, 'f-' + s.d + '/' + r.name + '.t-' + nextMsg));
-    }
-    console.log(id, 'mymusic ai req', s.mode || '-', 'in', JSON.stringify(q[s.p] === undefined ? null : q[s.p]));
-    const out = await turnStep(s, q, id, T0);
-    return res.send(out);
+    const n = parseInt(raw, 10);
+    const item = (s.driveList || [])[n - 1];
+    if (!item) return res.send(numPrompt(s, 't-' + sp('מספר שיר לא קיים ברשימה. ') + MM_NUM_ASK));
+    const r = await prepareMedia({ n: item.title, u: item.url, driveAuth: item.driveAuth }, s.d, Date.now() + MEDIA_PREP_MS);
+    const nextMsg = sp('הקש מספר שיר נוסף ובסיום סולמית, או המתן לחזרה לתפריט');
+    return res.send(numPrompt(s, 'f-' + s.d + '/' + r.name + '.t-' + nextMsg));
   } catch (e) {
     console.error(id, 'mymusic fatal', e.message);
     if (!res.headersSent) res.send('id_list_message=t-' + ERR);
