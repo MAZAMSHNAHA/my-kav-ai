@@ -82,7 +82,7 @@ const MEDIA_MAX_SEC = (parseInt(process.env.MEDIA_MAX_MIN, 10) || 20) * 60;
 const MEDIA_MAX_BYTES = (parseInt(process.env.MEDIA_MAX_MB, 10) || 100) * 1048576;
 const MEDIA_PREP_MS = Number(process.env.MEDIA_PREP_MS) || 100000;
 const MEDIA_HINT = ' יש לך קבצי שמע שאפשר להשמיע למתקשר. הפעל את הכלי play_media אך ורק אם המשתמש ביקש במפורש לנגן או להשמיע קובץ, והעבר את מספר הקובץ מהרשימה. אם יש רק קובץ אחד והמשתמש ביקש לנגן את הקובץ, הפעל אותו. הקבצים: ' + MEDIA.map((m, i) => (i + 1) + ' ' + m.n).join(', ') + '. אחרי שהפעלת את הכלי ענה במשפט קצר אחד בלבד שאתה מנגן עכשיו את הקובץ, בלי להקריא כתובות.';
-const EMAIL_HINT = ' יש לך כלי חיפוש במייל האישי של המתקשר בשם search_email וכלי שליחת מייל בשם send_email. הפעל את search_email אך ורק אם המשתמש ביקש ממך במפורש לחפש או לבדוק במייל, למשל חפש במייל, תחפש במייל, בדוק במייל, תבדוק במייל או מה יש במייל. אם הוא לא ביקש במפורש לבדוק או לחפש במייל, אל תפעיל את הכלי, ענה מהידע שלך ואמור בקצרה שאתה יכול לבדוק במייל אם יבקשו. ברירת המחדל היא תיבת ראשי (primary); אם המשתמש ביקש במפורש לבדוק בעדכונים, בקידומי מכירות או בכל המייל, העבר category מתאים. לגבי send_email: הפעל אותו אך ורק כשהמשתמש ביקש במפורש לשלוח או להשיב למייל, ורק אחרי שהקראת לו בקצרה את הנמען, הנושא ותוכן ההודעה וקיבלת ממנו אישור מפורש לשלוח! לפני האישור אל תשלח — רק הקרא את הפרטים ושאל האם לשלוח. אם הכלי מחזיר שגיאה שהמספר לא מורשה, אמור בנימוס שהגישה למייל חסומה למספר זה. אחרי החיפוש סכם בקצרה ובשפה ברורה את המיילים שנמצאו (מהחדש לישן): שולח, נושא, תאריך ותמצית התוכן, בלי להקריא כתובות מייל ארוכות או קישורים טכניים אלא אם התבקשת.';
+const EMAIL_HINT = ' יש לך כלי חיפוש במייל האישי של המתקשר בשם search_email וכלי שליחת מייל בשם send_email. הפעל את search_email אך ורק אם המשתמש ביקש ממך במפורש לחפש או לבדוק במייל, למשל חפש במייל, תחפש במייל, בדוק במייל, תבדוק במייל או מה יש במייל. אם הוא לא ביקש במפורש לבדוק או לחפש במייל, אל תפעיל את הכלי, ענה מהידע שלך ואמור בקצרה שאתה יכול לבדוק במייל אם יבקשו. ברירת המחדל היא תיבת ראשי (primary); אם המשתמש ביקש במפורש לבדוק בעדכונים, בקידומי מכירות או בכל המייל, העבר category מתאים. לגבי send_email: הפעל אותו אך ורק כשהמשתמש ביקש במפורש לשלוח או להשיב למייל, ורק אחרי שהקראת לו בקצרה את הנמען, הנושא ותוכן ההודעה וקיבלת ממנו אישור מפורש לשלוח! לפני האישור אל תשלח — רק הקרא את הפרטים ושאל האם לשלוח. לעולם אל תנחש ואל תמציא כתובת מייל (כמו example.com) — אם המשתמש מבקש להשיב למישהו ואין לך את הכתובת המדויקת שלו, הפעל קודם search_email או השתמש בכתובת המדויקת מהמיילים שנמצאו בשיחה. אם הכלי מחזיר שגיאה שהמספר לא מורשה, אמור בנימוס שהגישה למייל חסומה למספר זה. אחרי החיפוש סכם בקצרה ובשפה ברורה את המיילים שנמצאו (מהחדש לישן): שולח, נושא, תאריך ותמצית התוכן, בלי להקריא כתובות מייל ארוכות או קישורים טכניים אלא אם התבקשת.';
 const DRIVE_HINT = ' יש לך גם כלי חיפוש והשמעה מהגוגל דרייב האישי של המתקשר: search_drive ו-play_drive. הפעל אותם אך ורק אם המשתמש ביקש במפורש לחפש, לבדוק או לנגן מהדרייב או מהגוגל דרייב (כגון "חפש בדרייב", "בדוק בדרייב", "תנגן מהדרייב", "מה יש לי בדרייב"). אם הוא לא הזכיר את הדרייב במפורש, אל תשתמש בכלים האלה. כשביקש מהדרייב: אם search_drive מצא תוצאה ברורה אחת אפשר להפעיל מיד play_drive עם מספר 1 ולענות בקצרה שאתה מנגן, ואם יש כמה תוצאות הקרא אותן עם מספר במילים ושאל איזו לנגן.';
 // history is kept as text only, so a recorded question needs a transcript: the model adds it as a tag that the server strips
 const TRANSCRIBE_HINT = ' אם השאלה הגיעה כהקלטה קולית, התחל את התשובה בתג [[Q:תמלול מדויק של השאלה במילים]] ואחריו התשובה עצמה. לשאלה שהוקלדה אל תוסיף את התג. לעולם אל תזכיר את התג בטקסט אחר.';
@@ -375,6 +375,7 @@ async function searchEmail(s, args, deadline) {
     }
     emails.sort((a, b) => b.ts - a.ts);
     emails.forEach(e => { delete e.ts; });
+    if (s && emails.length) s.lastEmails = emails.map(e => ({ from: e.from, subject: e.subject, date: e.date }));
     return { count: emails.length, category, emails };
   } catch (e) {
     console.error('email search failed:', String(e.message).slice(0, 150));
@@ -422,6 +423,7 @@ async function sendEmail(s, args, deadline) {
   const subject = String((args && args.subject) || '').trim().slice(0, 200);
   const body = String((args && args.body) || '').trim().slice(0, 8000);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { error: 'invalid recipient email address' };
+  if (/@(example\.(com|org|net)|test\.com)$/i.test(to)) return { error: 'placeholder email address is not allowed; use the real email address from search_email' };
   if (!subject || !body) return { error: 'subject and body are required' };
   const left = deadline ? deadline - Date.now() : 20000;
   if (left < 2000) { const e = new Error('turn budget exhausted'); e.budget = true; throw e; }
@@ -861,7 +863,10 @@ async function takeMedia(s) {
 
 // asks the model; when it calls a tool (web_search or play_media) the tool is run and the result is sent back, up to 3 rounds
 async function askModel(sys, contents, deadline, s) {
-  const base = { systemInstruction: { parts: [{ text: sys }] } };
+  const extraSys = (s && s.lastEmails && s.lastEmails.length)
+    ? ' מיילים שנמצאו לאחרונה בשיחה זו (לשימוש בהשבה למייל בלבד, אל תקריא כתובות מייל אלא אם התבקשת): ' + JSON.stringify(s.lastEmails)
+    : '';
+  const base = { systemInstruction: { parts: [{ text: sys + extraSys }] } };
   const decls = [];
   if (s && s.mm === 'ai') {
     if (HAS_DRIVE_ALL) decls.push(DRIVE_SEARCH_DECL);
