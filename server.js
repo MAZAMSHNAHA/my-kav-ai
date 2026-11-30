@@ -82,7 +82,7 @@ const MEDIA_MAX_SEC = (parseInt(process.env.MEDIA_MAX_MIN, 10) || 20) * 60;
 const MEDIA_MAX_BYTES = (parseInt(process.env.MEDIA_MAX_MB, 10) || 100) * 1048576;
 const MEDIA_PREP_MS = Number(process.env.MEDIA_PREP_MS) || 100000;
 const MEDIA_HINT = ' יש לך קבצי שמע שאפשר להשמיע למתקשר. הפעל את הכלי play_media אך ורק אם המשתמש ביקש במפורש לנגן או להשמיע קובץ, והעבר את מספר הקובץ מהרשימה. אם יש רק קובץ אחד והמשתמש ביקש לנגן את הקובץ, הפעל אותו. הקבצים: ' + MEDIA.map((m, i) => (i + 1) + ' ' + m.n).join(', ') + '. אחרי שהפעלת את הכלי ענה במשפט קצר אחד בלבד שאתה מנגן עכשיו את הקובץ, בלי להקריא כתובות.';
-const EMAIL_HINT = ' יש לך כלי חיפוש במייל האישי של המתקשר בשם search_email וכלי שליחת מייל בשם send_email. הפעל את search_email אך ורק אם המשתמש ביקש ממך במפורש לחפש או לבדוק במייל, למשל חפש במייל, תחפש במייל, בדוק במייל, תבדוק במייל או מה יש במייל. אם הוא לא ביקש במפורש לבדוק או לחפש במייל, אל תפעיל את הכלי, ענה מהידע שלך ואמור בקצרה שאתה יכול לבדוק במייל אם יבקשו. ברירת המחדל היא תיבת ראשי (primary); אם המשתמש ביקש במפורש לבדוק בעדכונים, בקידומי מכירות או בכל המייל, העבר category מתאים. לגבי send_email: הפעל אותו אך ורק כשהמשתמש ביקש במפורש לשלוח או להשיב למייל, ורק אחרי שהקראת לו בקצרה את הנמען, הנושא ותוכן ההודעה וקיבלת ממנו אישור מפורש לשלוח! לפני האישור אל תשלח — רק הקרא את הפרטים ושאל האם לשלוח. לעולם אל תנחש ואל תמציא כתובת מייל (כמו example.com) — אם המשתמש מבקש להשיב למישהו ואין לך את הכתובת המדויקת שלו, הפעל קודם search_email או השתמש בכתובת המדויקת מהמיילים שנמצאו בשיחה. אם הכלי מחזיר שגיאה שהמספר לא מורשה, אמור בנימוס שהגישה למייל חסומה למספר זה. אחרי החיפוש סכם בקצרה ובשפה ברורה את המיילים שנמצאו (מהחדש לישן): שולח, נושא, תאריך ותמצית התוכן, בלי להקריא כתובות מייל ארוכות או קישורים טכניים אלא אם התבקשת.';
+const EMAIL_HINT = ' יש לך כלי חיפוש במייל האישי של המתקשר בשם search_email, כלי חיפוש באנשי הקשר של גוגל בשם search_contacts, וכלי שליחת מייל בשם send_email. הפעל את search_email אך ורק אם המשתמש ביקש ממך במפורש לחפש או לבדוק במייל, למשל חפש במייל, תחפש במייל, בדוק במייל, תבדוק במייל או מה יש במייל. אם הוא לא ביקש במפורש לבדוק או לחפש במייל, אל תפעיל את הכלי, ענה מהידע שלך ואמור בקצרה שאתה יכול לבדוק במייל אם יבקשו. ברירת המחדל היא תיבת ראשי (primary); אם המשתמש ביקש במפורש לבדוק בעדכונים, בקידומי מכירות או בכל המייל, העבר category מתאים. לגבי send_email: אם המשתמש ביקש לשלוח מייל לאדם לפי שם בלי כתובת (למשל "שלח מייל לדוד"), הפעל קודם את search_contacts עם השם (ואם לא נמצא, בדוק גם ב-search_email). הפעל את send_email אך ורק כשהמשתמש ביקש במפורש לשלוח או להשיב למייל, ורק אחרי שהקראת לו בקצרה את הנמען, הנושא ותוכן ההודעה וקיבלת ממנו אישור מפורש לשלוח! לפני האישור אל תשלח — רק הקרא את הפרטים ושאל האם לשלוח. לעולם אל תנחש ואל תמציא כתובת מייל (כמו example.com). אם הכלי מחזיר שגיאה שהמספר לא מורשה, אמור בנימוס שהגישה למייל חסומה למספר זה. אחרי החיפוש סכם בקצרה ובשפה ברורה את המיילים שנמצאו (מהחדש לישן): שולח, נושא, תאריך ותמצית התוכן, בלי להקריא כתובות מייל ארוכות או קישורים טכניים אלא אם התבקשת.';
 const DRIVE_HINT = ' יש לך גם כלי חיפוש והשמעה מהגוגל דרייב האישי של המתקשר: search_drive ו-play_drive. הפעל אותם אך ורק אם המשתמש ביקש במפורש לחפש, לבדוק או לנגן מהדרייב או מהגוגל דרייב (כגון "חפש בדרייב", "בדוק בדרייב", "תנגן מהדרייב", "מה יש לי בדרייב"). אם הוא לא הזכיר את הדרייב במפורש, אל תשתמש בכלים האלה. כשביקש מהדרייב: אם search_drive מצא תוצאה ברורה אחת אפשר להפעיל מיד play_drive עם מספר 1 ולענות בקצרה שאתה מנגן, ואם יש כמה תוצאות הקרא אותן עם מספר במילים ושאל איזו לנגן.';
 // history is kept as text only, so a recorded question needs a transcript: the model adds it as a tag that the server strips
 const TRANSCRIBE_HINT = ' אם השאלה הגיעה כהקלטה קולית, התחל את התשובה בתג [[Q:תמלול מדויק של השאלה במילים]] ואחריו התשובה עצמה. לשאלה שהוקלדה אל תוסיף את התג. לעולם אל תזכיר את התג בטקסט אחר.';
@@ -476,6 +476,59 @@ async function sendEmail(s, args, deadline) {
   }
 }
 
+const CONTACT_SEARCH_DECL = {
+  name: 'search_contacts',
+  description: 'Search the caller Google Contacts by person name to find their email address before sending an email.',
+  parameters: {
+    type: 'OBJECT',
+    properties: { query: { type: 'STRING', description: 'Person name to look up in Google Contacts' } },
+    required: ['query']
+  }
+};
+
+async function searchContacts(s, args, deadline) {
+  if (!HAS_EMAIL) return { error: 'email not configured' };
+  if (!isEmailAllowed(s && s.ph)) return { error: 'unauthorized: caller phone is not in EMAIL_ALLOWED_PHONES' };
+  const query = String((args && args.query) || '').trim().slice(0, 100);
+  if (!query) return { error: 'empty query' };
+  if (!GDRIVE_CLIENT_ID || !GDRIVE_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN) return { error: 'google contacts oauth not configured' };
+  try {
+    const token = await getGmailToken(deadline);
+    const out = [];
+    const seen = new Set();
+    const collect = results => {
+      for (const item of results || []) {
+        const p = (item && item.person) || {};
+        const name = ((p.names && p.names[0] && p.names[0].displayName) || '').trim();
+        for (const em of p.emailAddresses || []) {
+          const addr = String((em && em.value) || '').trim();
+          if (addr && !seen.has(addr.toLowerCase())) {
+            seen.add(addr.toLowerCase());
+            out.push({ name: name || addr, email: addr });
+          }
+        }
+      }
+    };
+    for (const ep of [
+      'https://people.googleapis.com/v1/people:searchContacts?readMask=names,emailAddresses&pageSize=10&query=' + encodeURIComponent(query),
+      'https://people.googleapis.com/v1/otherContacts:search?readMask=names,emailAddresses&pageSize=10&query=' + encodeURIComponent(query)
+    ]) {
+      const r = await http(ep, { headers: { Authorization: 'Bearer ' + token } }, 10000, deadline).catch(() => null);
+      if (r && r.ok) {
+        const j = await r.json().catch(() => ({}));
+        collect(j.results);
+      }
+    }
+    if (!out.length) return { count: 0, contacts: [] };
+    const top = out.slice(0, 8);
+    if (s) s.lastContacts = top;
+    return { count: top.length, contacts: top };
+  } catch (e) {
+    console.error('contacts search failed:', String(e.message).slice(0, 150));
+    return { error: 'contacts search failed: ' + String(e.message).slice(0, 80) };
+  }
+}
+
 let driveTok = { token: '', exp: 0 };
 async function getDriveToken(deadline) {
   if (!HAS_DRIVE_ALL) return '';
@@ -863,9 +916,10 @@ async function takeMedia(s) {
 
 // asks the model; when it calls a tool (web_search or play_media) the tool is run and the result is sent back, up to 3 rounds
 async function askModel(sys, contents, deadline, s) {
-  const extraSys = (s && s.lastEmails && s.lastEmails.length)
-    ? ' מיילים שנמצאו לאחרונה בשיחה זו (לשימוש בהשבה למייל בלבד, אל תקריא כתובות מייל אלא אם התבקשת): ' + JSON.stringify(s.lastEmails)
-    : '';
+  const extraParts = [];
+  if (s && s.lastEmails && s.lastEmails.length) extraParts.push('מיילים שנמצאו לאחרונה בשיחה זו (לשימוש בהשבה למייל בלבד, אל תקריא כתובות מייל אלא אם התבקשת): ' + JSON.stringify(s.lastEmails));
+  if (s && s.lastContacts && s.lastContacts.length) extraParts.push('אנשי קשר שנמצאו בשיחה זו: ' + JSON.stringify(s.lastContacts));
+  const extraSys = extraParts.length ? ' ' + extraParts.join(' ') : '';
   const base = { systemInstruction: { parts: [{ text: sys + extraSys }] } };
   const decls = [];
   if (s && s.mm === 'ai') {
@@ -875,7 +929,7 @@ async function askModel(sys, contents, deadline, s) {
     if (HAS_SEARCH) decls.push(SEARCH_DECL);
     if (HAS_FOUND) decls.push(FOUND_SEARCH_DECL, FOUND_PLAY_DECL);
     if (HAS_MEDIA) decls.push(MEDIA_DECL);
-    if (HAS_EMAIL) decls.push(EMAIL_SEARCH_DECL, EMAIL_SEND_DECL);
+    if (HAS_EMAIL) decls.push(EMAIL_SEARCH_DECL, CONTACT_SEARCH_DECL, EMAIL_SEND_DECL);
     if (HAS_DRIVE) decls.push(DRIVE_SEARCH_DECL, DRIVE_PLAY_DECL);
   }
   if (!decls.length) return textGen({ ...base, contents }, deadline);
@@ -915,6 +969,9 @@ async function askModel(sys, contents, deadline, s) {
         console.log('email search:', String(args.query || args.from || '').slice(0, 80));
         if (s) { s.emailSearching = true; if (s.onSearch) s.onSearch(); }
         out = await searchEmail(s, args, deadline);
+      } else if (c.functionCall.name === 'search_contacts') {
+        console.log('contacts search:', String(args.query || '').slice(0, 80));
+        out = await searchContacts(s, args, deadline);
       } else if (c.functionCall.name === 'send_email') {
         console.log('email send:', String(args.to || '').slice(0, 80));
         if (s) { s.emailSending = true; if (s.onSearch) s.onSearch(); }
